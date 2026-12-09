@@ -87,3 +87,22 @@ test "malformed native transport reply returns a structured failure" {
     assert_false(result["ok"])
     assert_equal(result["message"],"Fireworks transport must return a Result.")
 }
+
+test "native JSON redaction preserves unquoted literals" {
+    client := create_client({"api_key":"true","transport":func(url,options) {
+        return Ok({"_status":200,"_body":"{\"ready\":true}"})
+    }})
+    reply := client_chat(client,{})
+    assert_true(reply["ok"])
+    assert_true(reply["data"]["ready"])
+    assert_equal(parse_json(reply["response"]["_body"]),reply["data"])
+}
+
+test "native stream parsing preserves ordinary JSON values during redaction" {
+    client := create_client({"api_key":"true","transport":func(url,options) {
+        return Ok({"_status":200,"_body":"data: {\"ready\":true,\"choices\":[{\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n"})
+    }})
+    reply := client_chat(client,{"stream":true})
+    assert_true(reply["ok"])
+    assert_true(reply["events"][0]["ready"])
+}

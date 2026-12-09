@@ -78,3 +78,12 @@ test "native rejects malformed success and sanitizes typed provider errors" {
     }})
     assert_false(client_embeddings(client,{})["ok"])
 }
+
+test "malformed native transport reply returns a structured failure" {
+    client := create_client({"api_key":"fixture-key","transport":func(url,options) {
+        return {"_status":200,"_body":"{}"}
+    }})
+    result := client_chat(client,{})
+    assert_false(result["ok"])
+    assert_equal(result["message"],"Fireworks transport must return a Result.")
+}

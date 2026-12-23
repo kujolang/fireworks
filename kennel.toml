@@ -1,6 +1,6 @@
 [package]
 name = "fireworks"
-version = "0.1.1"
+version = "0.2.0"
 description = "Native Fireworks chat client for Kujo with an AI SDK driver."
 license = "MIT"
 repository = "https://github.com/kujolang/fireworks"
